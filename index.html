@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Program Selector</title>
+
+<style>
+body { 
+    font-family: monospace; 
+    margin: 30px; 
+    background-color: #f9f9f9; 
+}
+input, button { 
+    padding: 8px; 
+    font-size: 16px; 
+}
+pre { 
+    background-color: #eee; 
+    padding: 15px; 
+    border-radius: 5px; 
+    white-space: pre-wrap;
+    max-height: 600px;
+    overflow-y: auto;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Program Selector (1 to 9)</h1>
+
+<label>Enter Program Number (1–9): </label>
+<input type="number" id="programNumber" min="1" max="9">
+<button onclick="showProgram()">Show Program</button>
+
+<h2>Program Code:</h2>
+<pre id="programCode"></pre>
+
+<script>
+const programs = {
+1: `Program 1a:
+ORG 00h  
+MOV R0, #30h 
+MOV R1, #40h 
+MOV R7, #05h 
+repeat: MOV A, @R0 
+MOV @R1, A 
+INC R0 
+INC R1  
+DJNZ R7, repeat 
+here: SJMP here 
+END
+
+Program 1b:
+ORG 00h  
+MOV R0,#70h  
+MOV DPTR,#0200h  
+MOV R7, #05h 
+repeat: MOV A, @R0 
+MOVX @DPTR, A 
+INC R0  
+INC DPTR  
+DJNZ R7, repeat 
+here: SJMP here 
+END
+
+Program 1c:
+MOV DPH, #80h  
+MOV R0, #35h 
+MOV R1, #50h 
+MOV R7, #05h 
+repeat: MOV DPL, R0  
+MOVX A, @DPTR 
+MOV DPL, R1  
+MOVX @DPTR, A 
+INC R0 
+INC R1  
+DJNZ R7, repeat 
+here: SJMP here 
+END
+
+Program 1d:
+MOV DPTR, #0650h 
+MOV R0, #60h 
+MOV R7, #0Fh 
+repeat: MOVC A, @A+DPTR
+MOVX @R0, A 
+INC DPTR 
+INC R0  
+CLR A  
+DJNZ R7, repeat 
+ORG 0650h  
+DB 22h,15h,0FFh,3Bh,8Ah,11h,13h,43h,37h,0DAh,0BBh,8Fh,7Fh,56h,66h 
+here: SJMP here 
+END
+`,
+
+2: `Program 2a:
+ORG 00h  
+MOV R2, #04  
+MOV R0, #40H 
+MOV R1, #50H 
+MOV DPTR, #9060H 
+CLR C  
+back: MOV A, @R0  
+ADDC A, @R1 
+MOVX @DPTR, A 
+INC R0 
+INC R1  
+IND DPTR  
+DJNZ R2, back 
+here: SJMP here  
+END
+
+Program 2b:
+MOV R2, #04  
+MOV R0, #40H 
+MOV R1, #50H 
+MOV DPTR, #9060H 
+CLR C  
+back: MOV A, @R0  
+SUBB A, @R1 
+MOVX @DPTR, A 
+INC R0 
+INC R1  
+INC DPTR  
+DJNZ R2, back 
+here: SJMP here  
+END
+
+Program 2c:
+ORG 00h 
+MOV R0,# 40H 
+MOV R1,# 60H 
+MOV B, 50H 
+MOV A,@R0 
+MUL AB 
+MOV R7, B 
+MOV @R1,A 
+MOV B, 50H 
+INC R0 
+MOV A, @R0 
+MUL AB 
+MOV R6, B 
+ADD A,R7 
+INC R1 
+MOV @R1, A 
+CLR A 
+ADDC A, R6 
+INC R1 
+MOV @R1, A 
+here: SJMP here 
+END
+
+Program 2d:
+ORG 00h  
+MOV R0, #20H 
+MOV DPTR, #4500 
+MOV A, @R0 
+INC R0 
+MOV B, @R0 
+DIV AB 
+MOVX @DPTR, A 
+INC DPTR 
+MOV A, B 
+MOVX @DPTR, A 
+here: SJMP here 
+END
+
+Program 2e:
+MOV DPTR, #1234h 
+MOV A, #56h 
+MOV B, #78h  
+ADD A, DPL 
+DA A 
+MOV DPL, A  
+MOV A, B  
+ADDC A, DPH 
+DA A 
+MOV DPH, A  
+here: SJMP here 
+END
+`,
+
+3: `Program 3a:
+ORG 00h  
+MOV R1, 20h 
+MOV A, 21h 
+CJNE R1, #0, ckOR 
+ANL A, 22h 
+SJMP res  
+ckOR: CJNE R1, #01, ckXOR  
+ORL A, 22h 
+SJMP res  
+ckXOR: CJNE R1, #02, other 
+XRL A, 22h 
+SJMP res 
+other: CLR A 
+res: MOV 23h, A 
+here: SJMP here 
+END
+
+Program 3b:
+ORG 00h  
+MOV A, R0 
+MOV B, A 
+RLC A  
+XRL A, B 
+RRC A  
+MOV R1, A 
+here: SJMP here  
+END
+
+Program 3c:
+ORG 00h  
+MOV R0, #50h 
+MOV A, @R0  
+MOV R2, A 
+ANL A, #0Fh 
+ORL A, #30h 
+INC R0  
+MOV @R0, A 
+MOV A, R2 
+ANL A, #0F0h 
+SWAP A 
+ORL A, #30h 
+INC R0  
+MOV @R0, A 
+here: SJMP here  
+END
+`,
+
+4: `Program 4:
+ORG 00h  
+MOV R2, #05h 
+MOV DPTR, #9000h
+MOVX A, @DPTR  
+MOV 10h, A 
+repeat: INC DPTR 
+MOVX A, @DPTR 
+CJNE A, 10h, ahead 
+SJMP next 
+ahead: JNC exchange 
+SJMP next 
+exchange: XCH A, 10h  
+next: DJNZ R2, repeat 
+MOV A, 10h 
+INC DPTR  
+MOVX @DPTR, A  
+SJMP here  
+here: END
+`,
+
+5: `Program 5:
+ORG 00h  
+MOV R4, #05h 
+MOV R0, #50h 
+again2: MOV B, R4  
+MOV R2, B 
+MOV A, R0  
+INC A  
+MOV R1, A 
+again1: MOV 10h, @R0 
+MOV A, @R1  
+CJNE A, 10h, ahead 
+SJMP next  
+ahead: JC exchange 
+SJMP next  
+exchange: MOV @R0, A  
+MOV @R1, 10h  
+next: INC R1  
+DJNZ R2, again1 
+INC R0 
+DJNZ R4, again2 
+here: SJMP here  
+END
+`,
+
+6: `Program 6:
+ORG 00H 
+REPEAT:SETB P1.1 
+ACALL DELAY1 
+CLR P1.1 
+ACALL DELAY2 
+SJMP REPEAT 
+DELAY1:MOV TMOD, # 01H 
+MOV TH0, # 0FEH 
+MOV TL0, # 8FH 
+SETB TR0 
+WAIT:JNB TF0, WAIT 
+CLR TR0 
+CLR TF0 
+RET 
+DELAY2:MOV TMOD, # 01H 
+MOV TH0, # 0FDH 
+MOV TL0, #0D7H 
+SETB TR0 
+WAIT1:JNB TF0, WAIT1 
+CLR TR0 
+CLR TF0 
+RET 
+HERE:SJMP HERE 
+END
+`,
+
+7: `Program 7:
+ORG 00h 
+MOV TMOD, #20h 
+MOV TH1, #0FDh or MOV TH1, #-3 
+MOV SCON, #50h 
+SETB TR1 
+Again: MOV A, #’R’ 
+ACALL send 
+MOV A, #’E’ 
+ACALL send 
+MOV A, #’V’ 
+ACALL send 
+MOV A, #’A’ 
+ACALL send 
+SJMP Again 
+Send: MOV SBUF, A 
+Wait: JNB TI, Wait 
+CLR TI 
+RET 
+END
+`,
+
+8: `Program 8a:
+#include <REG51xD2.H> 
+main() 
+{ 
+static int a[36]={128,150,171,192,210,226,238,248,254,255,254,248,238,226,210,192, 
+171,150,128,105,84,64,45,29,17,8,2,0,2,8,17,29,45,64,84,105}; 
+unsigned char i=0; 
+P0 = 0x00; 
+while(1) 
+{ 
+for(i=0;i<36;i++) 
+{ 
+P0=a[i]; 
+P1=a[i]; 
+} 
+} 
+} 
+
+8b:
+#include <reg51.h> 
+void delay (unsigned int x); 
+void main() 
+{ 
+while(1) 
+{ 
+P0 = 0x00 ; 
+delay (100); 
+P0 = 0xff ; 
+delay (100); 
+} 
+} 
+void delay (unsigned int x) 
+{ 
+unsigned int i ; 
+for(i=0; i<x; i++); 
+}
+
+8c:
+#include <reg51.h> 
+void main() 
+{ 
+unsigned char i ; 
+P0 = 0x00 ; 
+while(1) 
+{ 
+for ( i = 0; i < 0xFF ; i ++) 
+P0 = i ; 
+for ( i = 0xFE; i > 0 ; i -- ) 
+P0 = i ; 
+} 
+}
+`,
+
+9: `Program 9:
+ARM 1:
+AREA Reset,  DATA,  READONLY
+EXPORT  __Vectors 
+__Vectors 
+DCD 0X20001000 
+DCD  Reset_Handler 
+AREA  MULTIPLY, CODE, READONLY 
+ENTRY 
+EXPORT  Reset_Handler 
+Reset_Handler 
+MOV r0,#num1 
+MOV r1,#num2 
+MUL r2,r0,r1 
+LDR r3,=product 
+STR r2,[r3] 
+stop B stop 
+AREA DATA2, DATA, READWRITE 
+num1 EQU 0XFFFF  
+num2 EQU 0XFFFF 
+product DCD 0X0 
+END
+
+ARM 2:
+AREA Reset,  DATA,  READONLY 
+EXPORT  __Vectors 
+__Vectors 
+DCD 0X20001000 
+DCD  Reset_Handler 
+AREA ADD32BIT, CODE, READONLY  
+ENTRY                         
+EXPORT  Reset_Handler 
+Reset_Handler 
+LDR R0, =0x92345678           
+LDR R1, =0x9ABCDEF0           
+ADDS R2, R0, R1               
+BCC NO_CARRY                  
+MOV R3, #1                    
+B END                         
+NO_CARRY 
+MOV R3, #0                    
+END 
+B END                         
+END                           
+
+ARM 3:
+AREA Reset,  DATA,  READONLY 
+EXPORT  __Vectors 
+__Vectors 
+DCD 0X20001000 
+DCD  Reset_Handler 
+AREA  SUM, CODE, READONLY 
+ENTRY 
+EXPORT  Reset_Handler 
+Reset_Handler 
+MOV r3,#10 
+MOV r0,#0             
+MOV r1,#1             
+l1 ADD r0,r0,r1 
+ADD r1,r1,#1 
+SUBS r3,r3,#1 
+BNE l1 
+LDR r4, =RESULT 
+STR r0, [r4] 
+END B END 
+AREA DATA2, DATA, READWRITE 
+RESULT DCD 0X0 
+END
+
+ARM 4:
+AREA Reset,  DATA,  READONLY 
+EXPORT  __Vectors 
+__Vectors 
+DCD 0X20001000 
+DCD  Reset_Handler 
+AREA  writedata, CODE, READONLY 
+src DCD 0x11,0X22,0X33,0X44,0X55   
+ENTRY 
+EXPORT  Reset_Handler 
+Reset_Handler 
+LDR r0,=src 
+LDR r1,=dst 
+MOV r2,#5 
+l1 LDR r3,[r0],#4 
+STR r3,[r1],#4 
+SUBS r2,r2,#1 
+BNE l1 
+stop B stop 
+AREA data,  DATA,READWRITE 
+dst DCD 0X0 
+END
+
+ARM 5:
+AREA Reset,  DATA,  READONLY 
+EXPORT  __Vectors 
+__Vectors 
+DCD 0X20001000 
+DCD  Reset_Handler 
+AREA  writedata, CODE, READONLY 
+ENTRY 
+EXPORT  Reset_Handler 
+Reset_Handler 
+LDR r0,=0x10000000 
+LDR r1,=0x10001000 
+MOV r2,#5 
+l1 LDRB R3, [R0], #4     
+LDRB R4, [R1], #4     
+STRB R4, [R0, #-4]     
+STRB R3, [R1, #-4]       
+SUBS r2,r2,#1 
+BNE l1 
+stop B stop 
+END`
+};
+
+function showProgram() {
+    const num = document.getElementById("programNumber").value;
+    const codeArea = document.getElementById("programCode");
+
+    if (programs[num]) {
+        codeArea.textContent = programs[num];
+    } else {
+        codeArea.textContent = "Invalid choice! Enter number 1 to 9.";
+    }
+}
+</script>
+
+</body>
+</html>
